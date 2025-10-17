@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canva do Zero - eBook Interativo</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            height: 100%;
+        }
+
+        .ebook-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100%;
+            box-shadow: 0 0 30px rgba(0,0,0,0.2);
+        }
+
+        .page {
+            display: none;
+            padding: 40px;
+            min-height: calc(100% - 80px);
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cover {
+            background: linear-gradient(135deg, #00C4CC 0%, #9B51E0 100%);
+            color: white;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 40px;
+        }
+
+        .cover h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .cover .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .cover .author {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .canva-icon {
+            width: 80px;
+            height: 80px;
+            margin: 20px 0;
+        }
+
+        h2 {
+            color: #9B51E0;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #00C4CC;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #00C4CC;
+            font-size: 1.3rem;
+            margin: 25px 0 15px 0;
+        }
+
+        .tip-box {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8f4f8 100%);
+            border-left: 5px solid #00C4CC;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .step {
+            background: #f8f9ff;
+            border: 2px solid #9B51E0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .step-number {
+            background: #9B51E0;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: absolute;
+            top: -15px;
+            left: 20px;
+        }
+
+        .color-palette {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .color-item {
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .color-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .font-example {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(255,255,255,0.95);
+            padding: 15px;
+            border-radius: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn {
+            background: #9B51E0;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #7c3aed;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .page-indicator {
+            background: #00C4CC;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .template-card {
+            background: linear-gradient(135deg, #00C4CC 0%, #9B51E0 100%);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .template-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #f39c12;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .cover h1 {
+                font-size: 2rem;
+            }
+            
+            .page {
+                padding: 20px;
+            }
+            
+            .navigation {
+                bottom: 10px;
+                padding: 10px;
+            }
+            
+            .nav-btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ebook-container">
+        <!-- Capa -->
+        <div class="page active cover">
+            <svg class="canva-icon" viewBox="0 0 100 100" fill="none">
+                <rect width="100" height="100" rx="20" fill="white"/>
+                <path d="M25 35h50v30H25z" fill="#00C4CC"/>
+                <circle cx="35" cy="45" r="5" fill="white"/>
+                <path d="M45 55l10-8 10 8v-15H45v15z" fill="white"/>
+            </svg>
+            
+            <h1>Canva do Zero</h1>
+            <div class="subtitle">
+                Aprenda a Editar e Criar Designs Incríveis<br>
+                Mesmo Sem Experiência
+            </div>
+            <div class="author">Tutoriais rápidos, dicas práticas e truques secretos</div>
+        </div>
+
+        <!-- Página 1: Boas-vindas -->
+        <div class="page">
+            <h2>🎉 Boas-vindas!</h2>
+            <p>Este eBook foi feito pra quem quer começar no Canva e aprender a criar artes de forma simples, rápida e divertida.</p>
+            
+            <div class="highlight">
+                <strong>Mesmo que nunca tenha aberto o app, em poucos minutos tu já vai estar editando como um profissional!</strong>
+            </div>
+
+            <h3>O que você vai aprender:</h3>
+            <ul>
+                <li>✨ Como usar o Canva do zero</li>
+                <li>🎨 Criar sua primeira arte em minutos</li>
+                <li>🌈 Escolher cores e fontes profissionais</li>
+                <li>📱 Dicas para redes sociais</li>
+                <li>🚀 Truques secretos do Canva Pro</li>
+            </ul>
+
+            <div class="tip-box">
+                <strong>💡 Dica:</strong> Mantenha este eBook aberto enquanto pratica no Canva. A prática é o segredo!
+            </div>
+        </div>
+
+        <!-- Página 2: O que é o Canva -->
+        <div class="page">
+            <h2>🤔 O que é o Canva?</h2>
+            
+            <p>O Canva é uma ferramenta <strong>gratuita e online</strong> para criar designs incríveis sem precisar ser designer!</p>
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Acesse pelo navegador</h3>
+                <p>Digite <strong>canva.com</strong> no seu navegador ou baixe o app no celular</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Crie sua conta grátis</h3>
+                <p>Use seu email ou conta do Google/Facebook</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Comece a criar!</h3>
+                <p>Milhares de templates prontos te esperam</p>
+            </div>
+
+            <div class="highlight">
+                <strong>🎯 Funciona em:</strong> Computador, tablet, celular - onde você estiver!
+            </div>
+        </div>
+
+        <!-- Página 3: Primeira Arte -->
+        <div class="page">
+            <h2>🎨 Criando sua Primeira Arte</h2>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Escolha o formato</h3>
+                <p>Clique em "Post para Instagram" na tela inicial</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Selecione um template</h3>
+                <p>Navegue pelos modelos e clique no que mais gostar</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Personalize o texto</h3>
+                <p>Clique duas vezes no texto e digite o seu conteúdo</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Troque a imagem</h3>
+                <p>Clique na imagem → "Substituir" → escolha uma nova</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">5</div>
+                <h3>Baixe sua arte</h3>
+                <p>Clique em "Baixar" no canto superior direito</p>
+            </div>
+
+            <div class="tip-box">
+                <strong>🏆 Parabéns!</strong> Você acabou de criar sua primeira arte no Canva!
+            </div>
+        </div>
+
+        <!-- Página 4: Dicas Rápidas -->
+        <div class="page">
+            <h2>⚡ Dicas Rápidas de Edição</h2>
+
+            <div class="tip-box">
+                <h3>📍 Trocar fundo de imagem</h3>
+                <p>Clique na imagem → "Efeitos" → "Removedor de fundo"</p>
+            </div>
+
+            <div class="tip-box">
+                <h3>📍 Usar transparência</h3>
+                <p>Selecione o elemento → ajuste a "Transparência" no menu superior</p>
+            </div>
+
+            <div class="tip-box">
+                <h3>📍 Adicionar sombra no texto</h3>
+                <p>Selecione o texto → "Efeitos" → "Sombra" → ajuste a intensidade</p>
+            </div>
+
+            <div class="tip-box">
+                <h3>📍 Centralizar elementos</h3>
+                <p>Selecione o elemento → clique em "Posição" → "Centro"</p>
+            </div>
+
+            <div class="highlight">
+                <strong>💡 Truque secreto:</strong> Use Ctrl+Z (ou Cmd+Z no Mac) para desfazer qualquer alteração!
+            </div>
+        </div>
+
+        <!-- Página 5: Cores e Fontes -->
+        <div class="page">
+            <h2>🌈 Paletas de Cores e Fontes</h2>
+
+            <h3>Combinações de cores que funcionam:</h3>
+            <div class="color-palette">
+                <div class="color-item">
+                    <div class="color-circle" style="background: #00C4CC;"></div>
+                    <strong>Confiança</strong><br>
+                    Azul + Branco
+                </div>
+                <div class="color-item">
+                    <div class="color-circle" style="background: #9B51E0;"></div>
+                    <strong>Criatividade</strong><br>
+                    Roxo + Rosa
+                </div>
+                <div class="color-item">
+                    <div class="color-circle" style="background: #f39c12;"></div>
+                    <strong>Energia</strong><br>
+                    Laranja + Amarelo
+                </div>
+            </div>
+
+            <h3>Fontes recomendadas:</h3>
+            <div class="font-example" style="font-family: 'Montserrat', sans-serif; font-weight: 600;">
+                <strong>Montserrat</strong> - Para títulos modernos
+            </div>
+            <div class="font-example" style="font-family: 'Playfair Display', serif; font-style: italic;">
+                <strong>Playfair Display</strong> - Para elegância
+            </div>
+            <div class="font-example" style="font-family: 'Poppins', sans-serif;">
+                <strong>Poppins</strong> - Para textos jovens
+            </div>
+
+            <div class="tip-box">
+                <strong>🎯 Regra de ouro:</strong> Use no máximo 2 fontes por design!
+            </div>
+        </div>
+
+        <!-- Página 6: Identidade Visual -->
+        <div class="page">
+            <h2>🎭 Criando uma Identidade Visual</h2>
+
+            <p>Identidade visual é usar as <strong>mesmas cores, fontes e estilo</strong> em todos os seus posts.</p>
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Escolha sua paleta</h3>
+                <p>Defina 2-3 cores principais para sua marca</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Selecione suas fontes</h3>
+                <p>Uma para títulos, outra para textos</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Crie um estilo</h3>
+                <p>Minimalista, colorido, elegante... seja consistente!</p>
+            </div>
+
+            <div class="highlight">
+                <strong>✨ Resultado:</strong> Seus seguidores vão reconhecer seus posts só de olhar!
+            </div>
+
+            <div class="tip-box">
+                <strong>💡 Dica pro:</strong> Salve suas cores favoritas clicando no "+" ao lado da paleta de cores.
+            </div>
+        </div>
+
+        <!-- Página 7: Templates -->
+        <div class="page">
+            <h2>📋 Templates Prontos</h2>
+
+            <p>Aqui estão 3 tipos de arte que você pode criar agora mesmo:</p>
+
+            <div class="template-grid">
+                <div class="template-card">
+                    <div class="icon">🏷️</div>
+                    <h3>Post de Promoção</h3>
+                    <p>Perfeito para divulgar ofertas e descontos</p>
+                </div>
+                
+                <div class="template-card">
+                    <div class="icon">💭</div>
+                    <h3>Frase Motivacional</h3>
+                    <p>Inspire seus seguidores com mensagens positivas</p>
+                </div>
+                
+                <div class="template-card">
+                    <div class="icon">🎬</div>
+                    <h3>Capa de Vídeo</h3>
+                    <p>Thumbnails atrativas para seus vídeos</p>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                <strong>🔗 Como usar:</strong> Pesquise por estes termos no Canva e personalize com suas cores e textos!
+            </div>
+        </div>
+
+        <!-- Página 8: Crescimento -->
+        <div class="page">
+            <h2>📈 Dicas de Crescimento nas Redes</h2>
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Frequência é tudo</h3>
+                <p>Poste regularmente - melhor 3x por semana do que 1x por mês</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Use hashtags estratégicas</h3>
+                <p>Misture hashtags populares com nichos específicos</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Design + Storytelling</h3>
+                <p>Não poste só imagens bonitas - conte histórias!</p>
+            </div>
+
+            <div class="highlight">
+                <strong>🎯 Lembre-se:</strong> Conteúdo de valor + design atrativo = engajamento garantido!
+            </div>
+
+            <div class="tip-box">
+                <strong>📱 Dica extra:</strong> Teste diferentes horários de postagem e veja quando sua audiência está mais ativa.
+            </div>
+        </div>
+
+        <!-- Página 9: Canva Pro -->
+        <div class="page">
+            <h2>🚀 Bônus: Canva Pro</h2>
+
+            <p>O Canva Pro oferece recursos avançados que podem acelerar seu trabalho:</p>
+
+            <div class="tip-box">
+                <h3>🎯 Remover fundo com 1 clique</h3>
+                <p>Elimine fundos automaticamente sem ferramentas complexas</p>
+            </div>
+
+            <div class="tip-box">
+                <h3>📐 Redimensionar automaticamente</h3>
+                <p>Transforme um post do Instagram em banner do Facebook instantaneamente</p>
+            </div>
+
+            <div class="tip-box">
+                <h3>📸 Banco premium</h3>
+                <p>Acesso a milhões de fotos, vídeos e elementos exclusivos</p>
+            </div>
+
+            <div class="tip-box">
+                <h3>👥 Trabalho em equipe</h3>
+                <p>Colabore com outras pessoas em tempo real</p>
+            </div>
+
+            <div class="highlight">
+                <strong>💰 Vale a pena?</strong> Se você cria conteúdo profissionalmente, o Pro paga por si só em tempo economizado!
+            </div>
+        </div>
+
+        <!-- Página 10: Conclusão -->
+        <div class="page">
+            <h2>🎉 Parabéns! Você chegou ao fim!</h2>
+
+            <p>Agora que você já sabe editar no Canva, é hora de colocar a mão na massa e criar designs incríveis!</p>
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Pratique diariamente</h3>
+                <p>Crie pelo menos um design por dia nos primeiros 7 dias</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Experimente estilos diferentes</h3>
+                <p>Teste cores, fontes e layouts variados</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Compartilhe suas criações</h3>
+                <p>Poste nas redes sociais e peça feedback</p>
+            </div>
+
+            <div class="highlight">
+                <strong>🌟 Lembre-se:</strong> Todo designer profissional começou exatamente onde você está agora. A diferença está na prática constante!
+            </div>
+
+            <div class="tip-box">
+                <strong>📞 Ficou com dúvidas?</strong> Continue praticando e explorando. O Canva tem tutoriais internos que podem te ajudar ainda mais!
+            </div>
+
+            <div style="text-align: center; margin-top: 40px; padding: 30px; background: linear-gradient(135deg, #00C4CC 0%, #9B51E0 100%); color: white; border-radius: 15px;">
+                <h3>🚀 Agora é com você!</h3>
+                <p>Transforme suas ideias em designs profissionais e conquiste sua audiência!</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="changePage(-1)">← Anterior</button>
+        <div class="page-indicator">
+            <span id="currentPage">1</span> / <span id="totalPages">10</span>
+        </div>
+        <button class="nav-btn" id="nextBtn" onclick="changePage(1)">Próximo →</button>
+    </div>
+
+    <script>
+        let currentPageIndex = 0;
+        const pages = document.querySelectorAll('.page');
+        const totalPages = pages.length;
+        
+        document.getElementById('totalPages').textContent = totalPages;
+
+        function showPage(index) {
+            pages.forEach(page => page.classList.remove('active'));
+            pages[index].classList.add('active');
+            
+            document.getElementById('currentPage').textContent = index + 1;
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').disabled = index === totalPages - 1;
+        }
+
+        function changePage(direction) {
+            const newIndex = currentPageIndex + direction;
+            if (newIndex >= 0 && newIndex < totalPages) {
+                currentPageIndex = newIndex;
+                showPage(currentPageIndex);
+            }
+        }
+
+        // Navegação por teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') changePage(-1);
+            if (e.key === 'ArrowRight') changePage(1);
+        });
+
+        // Inicializar
+        showPage(0);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9902d9dfd1d827e9',t:'MTc2MDczNjE0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
